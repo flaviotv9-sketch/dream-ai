@@ -87,21 +87,54 @@ footer{text-align:center;color:#666;font-size:12px;padding:35px}
 <footer>Made with imagination · Dream AI</footer>
 
 <script>
-function generate(){
- const prompt=document.getElementById("prompt").value.trim();
- const style=document.getElementById("style").value;
- const result=document.getElementById("result");
- const status=document.getElementById("status");
 
- if(!prompt){
-  alert("Please describe your image first.");
-  return;
- }
+async function generate() {
+  const prompt = document.getElementById("prompt").value.trim();
+  const style = document.getElementById("style").value;
+  const result = document.getElementById("result");
+  const status = document.getElementById("status");
+  const img = document.getElementById("image");
+  const download = document.getElementById("download");
+  const button = document.querySelector("button");
 
- result.style.display="block";
- status.textContent=
- "Your prompt is ready. AI generation will be connected in the next step. Style: "+style+".";
+  if (!prompt) {
+    alert("Please enter a prompt!");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Generating...";
+  result.style.display = "block";
+  img.style.display = "none";
+  status.textContent = "Dream AI is creating your image...";
+
+  try {
+    const response = await fetch("/api/generate", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({prompt, style})
+    });
+
+    if (!response.ok) {
+      throw new Error("AI generation failed. Check model access or credits.");
+    }
+
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+
+    img.src = url;
+    img.style.display = "block";
+    download.href = url;
+    status.textContent = "Your image is ready!";
+
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "✦ Generate Image";
+  }
 }
+
 </script>
 </body>
 </html>
