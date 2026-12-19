@@ -1,42 +1,57 @@
 
-import { InferenceClient } from "@huggingface/inference";
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    return res.status(405).json({
+      error: "Method not allowed"
+    });
+  }
 
-export default {
-  async fetch(request) {
-    if (request.method !== "POST") {
-      return Response.json({ error: "Method not allowed" }, { status: 405 });
+  try {
+    const token = process.env.HF_TOKEN;
+
+    if (!token) {
+      return res.status(500).json({
+        error: "AI token is missing"
+      });
     }
 
-    try {
-      if (!process.env.HF_TOKEN) {
-        throw new Error("Missing HF_TOKEN environment variable");
-      }
+    const { prompt, style } = req.body;
 
-      const { prompt, style } = await request.json();
-
-      if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 1500) {
-        return Response.json({ error: "Enter a prompt under 1500 characters." }, { status: 400 });
-      }
-
-      const client = new InferenceClient(process.env.HF_TOKEN);
-
-      const image = await client.textToImage({
-        model: "black-forest-labs/FLUX.1-dev",
-        inputs: `${prompt.trim()}. Style: ${style || "Digital Art"}.`,
+    if (!prompt || typeof prompt !== "string") {
+      return res.status(400).json({
+        error: "Please enter an image description"
       });
+    }
 
-      return new Response(image, {
+    const response = await fetch(
+      "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-dev",
+      {
+        method: "POST",
         headers: {
-          "Content-Type": image.type || "image/png",
-          "Cache-Control": "no-store",
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json"
         },
-      });
-    } catch (error) {
-      console.error("Dream AI error:", error);
-      return Response.json(
-        { error: "Image generation failed. Check your model access and inference credits." },
-        { status: 500 }
-      );
+        body: JSON.stringify({
+          inputs: `${prompt}. Style: ${style || "Anime"}`
+        })
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Image provider returned an error");
     }
-  },
-};
+
+    const image = await response.arrayBuffer();
+
+    res.setHeader("Content-Type", "image/jpeg");
+    return res.status(200).send(Buffer.from(image));
+
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      error: "Image generation failed. Check model availability and credits."
+    });
+  }
+}
+
