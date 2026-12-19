@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dream AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#09090f;color:white;
+ font-family:Arial,sans-serif;min-height:100vh;
+}
+header{
+ padding:22px 20px;border-bottom:1px solid #252536;
+ display:flex;align-items:center;justify-content:space-between;
+}
+.logo{font-size:25px;font-weight:800;letter-spacing:-1px}
+.logo span{color:#9b70ff}
+.tag{color:#aaa;font-size:12px}
+main{max-width:720px;margin:55px auto;padding:20px}
+h1{font-size:38px;margin-bottom:10px}
+h1 span{color:#a17aff}
+.sub{color:#999;line-height:1.6}
+.panel{
+ background:#14141f;border:1px solid #29293b;
+ padding:20px;border-radius:18px;margin-top:30px;
+}
+label{display:block;margin:15px 0 10px;font-size:14px}
+textarea,select{
+ width:100%;background:#09090f;color:white;
+ border:1px solid #35354a;border-radius:10px;
+ padding:15px;font-size:15px;outline:none;
+}
+textarea{height:125px;resize:vertical}
+select{margin-bottom:15px}
+button{
+ width:100%;padding:16px;border:0;border-radius:11px;
+ background:linear-gradient(100deg,#7545ef,#b16bff);
+ color:white;font-weight:bold;font-size:16px;
+ cursor:pointer;margin-top:12px;
+}
+button:active{opacity:.8}
+#result{
+ display:none;margin-top:25px;
+ border:1px solid #29293b;border-radius:15px;
+ padding:15px;
+}
+#result img{width:100%;border-radius:10px}
+.note{font-size:12px;color:#777;margin-top:20px}
+footer{text-align:center;color:#666;font-size:12px;padding:35px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">DREAM <span>AI</span></div>
+ <div class="tag">YOUR CREATIVE WORLD</div>
+</header>
+
+<main>
+ <h1>Imagine it.<br><span>Create it.</span></h1>
+ <p class="sub">Turn your imagination into incredible AI artwork.</p>
+
+ <section class="panel">
+  <label for="prompt">Describe your image</label>
+  <textarea id="prompt" placeholder="A powerful anime warrior with glowing blue eyes, standing in a dark futuristic city..."></textarea>
+
+  <label for="style">Choose your style</label>
+  <select id="style">
+   <option>Anime</option>
+   <option>Realistic</option>
+   <option>Fantasy</option>
+   <option>Cyberpunk</option>
+   <option>Digital Art</option>
+  </select>
+
+  <button onclick="generate()">✦ Generate Image</button>
+
+  <div id="result">
+   <p id="status"></p>
+   <img id="image" alt="Generated artwork">
+   <a id="download" download="dream-ai.png" style="color:#b99aff">Download image</a>
+  </div>
+  <p class="note">Dream AI · Personal image studio</p>
+ </section>
+</main>
+<footer>Made with imagination · Dream AI</footer>
+
+<script>
+function generate(){
+ const prompt=document.getElementById("prompt").value.trim();
+ const style=document.getElementById("style").value;
+ const result=document.getElementById("result");
+ const status=document.getElementById("status");
+
+ if(!prompt){
+  alert("Please describe your image first.");
+  return;
+ }
+
+ result.style.display="block";
+ status.textContent=
+ "Your prompt is ready. AI generation will be connected in the next step. Style: "+style+".";
+}
+</script>
+</body>
+</html>
